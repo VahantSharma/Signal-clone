@@ -62,10 +62,6 @@ class Settings(BaseSettings):
             return ["http://localhost:3000", "http://localhost:3001"]
         return v
 
-    # ── Seed ─────────────────────────────────────────────────────────────
-    # Auto-seed database on startup if empty. Disable in production.
-    SEED_ON_STARTUP: bool = True
-
     @model_validator(mode="after")
     def _validate_jwt_secret(self) -> "Settings":
         """

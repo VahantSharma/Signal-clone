@@ -7,7 +7,7 @@ and registers startup/shutdown hooks for database initialization.
 Startup sequence:
   1. Create all database tables (idempotent via create_all)
   2. Check if users table is empty
-  3. If empty, call seed_if_empty() (no-op stub until Phase 7)
+  3. If empty, seed with demo data (8 users, 6 conversations, 123+ messages)
 """
 from contextlib import asynccontextmanager
 
@@ -27,7 +27,7 @@ async def lifespan(app: FastAPI):
 
     Handles startup and shutdown events:
       1. Create database tables
-      2. Seed database if empty (seed is a no-op until Phase 7)
+      2. Seed database if empty (always — app is useless with zero users)
       3. Dispose database connections on shutdown
     """
     # ── Startup ──────────────────────────────────────────────────────────
@@ -39,13 +39,13 @@ async def lifespan(app: FastAPI):
     await init_db()
     print("[STARTUP] Database tables created/verified")
 
-    # Seed database only if the users table is empty
-    if settings.SEED_ON_STARTUP:
-        async with SessionLocal() as session:
-            result = await session.execute(select(User).limit(1))
-            if result.scalar_one_or_none() is None:
-                from app.seed import seed_if_empty
-                await seed_if_empty()
+    # Always seed if users table is empty — no env var guard.
+    # A messaging app with zero users is useless on any deployment.
+    async with SessionLocal() as session:
+        result = await session.execute(select(User).limit(1))
+        if result.scalar_one_or_none() is None:
+            from app.seed import seed_if_empty
+            await seed_if_empty()
 
     print("[STARTUP] Application ready")
     yield

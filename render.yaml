@@ -11,8 +11,6 @@ services:
         value: "false"
       - key: JWT_SECRET
         generateValue: true
-      - key: SEED_ON_STARTUP
-        value: "true"
       - key: DATABASE_URL
         value: "sqlite+aiosqlite:///./signal_clone.db"
       - key: OTP_FIXED_CODE
