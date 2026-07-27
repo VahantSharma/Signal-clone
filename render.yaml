@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: signal-clone-api
+    runtime: python
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: DEBUG
+        value: "false"
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SEED_ON_STARTUP
+        value: "true"
+      - key: DATABASE_URL
+        value: "sqlite+aiosqlite:///./signal_clone.db"
+      - key: OTP_FIXED_CODE
+        value: "123456"
+      - key: WS_GRACE_PERIOD_SECONDS
+        value: "10"
+      - key: APP_NAME
+        value: "Signal Clone"
+      - key: APP_VERSION
+        value: "1.0.0"
+      - key: JWT_ALGORITHM
+        value: "HS256"
+      - key: JWT_EXPIRE_MINUTES
+        value: "4320"
