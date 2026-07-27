@@ -9,7 +9,7 @@ Design notes:
 """
 from functools import lru_cache
 
-from pydantic import model_validator
+from pydantic import model_validator, field_validator
 from pydantic_settings import BaseSettings
 
 
@@ -54,6 +54,13 @@ class Settings(BaseSettings):
     # ── CORS ─────────────────────────────────────────────────────────────
     # Allowed origins for the Next.js frontend during development.
     CORS_ORIGINS: list[str] = ["http://localhost:3000", "http://localhost:3001"]
+
+    @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
+    def _parse_cors_origins(cls, v):
+        if isinstance(v, str) and v.strip() == "":
+            return ["http://localhost:3000", "http://localhost:3001"]
+        return v
 
     # ── Seed ─────────────────────────────────────────────────────────────
     # Auto-seed database on startup if empty. Disable in production.
